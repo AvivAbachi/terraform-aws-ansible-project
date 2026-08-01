@@ -1,0 +1,37 @@
+- name: Deploy Backend
+  hosts: backend
+  become: true  
+
+  tasks:
+    - name: Verify Ansible connectivity
+      ansible.builtin.ping:
+    - name: Pull and start Backend container
+      community.docker.docker_container:
+        name: my_nginx
+        image: nginx:latest
+        state: started
+        restart_policy: always
+        ports:
+          - "8080:80"
+---
+- name: Deploy frontend
+  hosts: frontend
+  become: true
+
+  vars:
+    api_base_url: "{{ lookup('env', 'API_BASE_URL') }}"
+
+  tasks:
+    - name: Verify Ansible connectivity
+      ansible.builtin.ping:
+
+    - name: Pull and start Frontend container
+      community.docker.docker_container:
+        name: my_nginx
+        image: nginx:latest
+        state: started
+        restart_policy: always
+        env:
+          API_BASE_URL: "{{ api_base_url }}"
+        ports:
+          - "8080:80"

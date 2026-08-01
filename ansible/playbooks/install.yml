@@ -1,0 +1,20 @@
+- name: Install Docker EC2 instances
+  hosts: frontend,backend
+  become: true
+
+  tasks:
+    - name: Verify Ansible connectivity
+      ansible.builtin.ping:
+
+    - name: Install Docker
+      ansible.builtin.package:
+        name: 
+          - docker
+          - python3-pip
+        state: present
+
+    - name: Start and enable Docker
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true

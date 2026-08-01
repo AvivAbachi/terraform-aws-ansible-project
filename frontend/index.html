@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Product manager</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <p class="eyebrow">Inventory</p>
+        <h1>Product manager</h1>
+        <p class="intro">Add products and keep your catalog up to date.</p>
+      </header>
+
+      <section class="card" aria-labelledby="add-product-title">
+        <h2 id="add-product-title">Add a product</h2>
+        <form id="product-form">
+          <label>
+            Product name
+            <input id="title" name="title" type="text" required maxlength="100" />
+          </label>
+          <label>
+            Price
+            <input id="price" name="price" type="number" required step="0.01" />
+          </label>
+          <button type="submit">Add product</button>
+        </form>
+        <p id="form-message" class="message" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="card" aria-labelledby="products-title">
+        <div class="section-heading">
+          <h2 id="products-title">Products</h2>
+          <button id="refresh-button" class="secondary" type="button">Refresh</button>
+        </div>
+        <p id="list-message" class="message" role="status" aria-live="polite"></p>
+        <ul id="product-list" class="product-list"></ul>
+      </section>
+    </main>
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
