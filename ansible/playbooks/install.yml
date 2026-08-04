@@ -11,6 +11,7 @@
         name: 
           - docker
           - python3-pip
+          - awscli2
         state: present
 
     - name: Start and enable Docker

@@ -82,8 +82,8 @@ resource "aws_vpc_security_group_ingress_rule" "backend_app" {
   security_group_id            = aws_security_group.backend.id
   referenced_security_group_id = aws_security_group.alb.id
   ip_protocol                  = "tcp"
-  from_port                    = 3000
-  to_port                      = 3000
+  from_port                    = 8080
+  to_port                      = 8080
 
   tags = {
     Name = "backend-app-ingress-rule"

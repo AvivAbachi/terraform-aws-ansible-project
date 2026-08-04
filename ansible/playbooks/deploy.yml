@@ -2,36 +2,57 @@
   hosts: backend
   become: true  
 
+  vars:
+    aws_region: us-east-1
+
   tasks:
     - name: Verify Ansible connectivity
       ansible.builtin.ping:
+
+    - name: Authenticate Docker with ECR
+      ansible.builtin.shell: >-
+        aws ecr get-login-password --region {{ aws_region }} |
+        docker login --username AWS --password-stdin
+        $(aws sts get-caller-identity --query Account --output text).dkr.ecr.{{ aws_region }}.amazonaws.com
+      no_log: true
+      changed_when: false
+
     - name: Pull and start Backend container
       community.docker.docker_container:
-        name: my_nginx
-        image: nginx:latest
+        name: backend
+        image: "{{ lookup('pipe', 'aws sts get-caller-identity --query Account --output text') }}.dkr.ecr.{{ aws_region }}.amazonaws.com/main_repository/backend:latest"
         state: started
         restart_policy: always
         ports:
-          - "8080:80"
+          - "8080:8080"
 ---
 - name: Deploy frontend
   hosts: frontend
   become: true
 
   vars:
+    aws_region: us-east-1
     api_base_url: "{{ lookup('env', 'API_BASE_URL') }}"
 
   tasks:
     - name: Verify Ansible connectivity
       ansible.builtin.ping:
 
+    - name: Authenticate Docker with ECR
+      ansible.builtin.shell: >-
+        aws ecr get-login-password --region {{ aws_region }} |
+        docker login --username AWS --password-stdin
+        $(aws sts get-caller-identity --query Account --output text).dkr.ecr.{{ aws_region }}.amazonaws.com
+      no_log: true
+      changed_when: false
+
     - name: Pull and start Frontend container
       community.docker.docker_container:
-        name: my_nginx
-        image: nginx:latest
+        name: frontend
+        image: "{{ lookup('pipe', 'aws sts get-caller-identity --query Account --output text') }}.dkr.ecr.{{ aws_region }}.amazonaws.com/main_repository/frontend:latest"
         state: started
         restart_policy: always
         env:
           API_BASE_URL: "{{ api_base_url }}"
         ports:
-          - "8080:80"
+          - "80:80"
