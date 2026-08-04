@@ -3,11 +3,6 @@ set -euo pipefail
 
 AWS_REGION="us-east-1"
 
-sudo dnf update -y
-sudo dnf install -y ansible-core git python3-boto3
-
-aws --version
-
 sudo install -d -m 700 -o ec2-user -g ec2-user /home/ec2-user/.ssh
 aws ssm get-parameter \
     --name "/terraform-aws-ansible-project/ansible/ssh-private-key" \

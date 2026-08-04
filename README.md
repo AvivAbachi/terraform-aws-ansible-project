@@ -128,9 +128,28 @@ terraform -chdir=terraform apply
 
 Terraform generates an SSH private key at `terraform/modules/aws-key.pem`, stores a copy as a SecureString in Systems Manager Parameter Store, and starts the Ansible controller.
 
+Get the server IP/DNS and SSH
+
+- Retrieve the frontend EC2 public IP or DNS from the AWS Console or with the AWS CLI. Example (filters may vary by tags in your deployment):
+
+```bash
+aws ec2 describe-instances --filters "Name=tag:Name,Values=ansible" "Name=instance-state-name,Values=running" --query 'Reservations[].Instances[].[PublicIpAddress]' --output text
+```
+
+- Ensure the private key is readable and SSH to the instance (replace user with ec2-user/ubuntu as appropriate):
+
+```bash
+chmod 400 terraform/modules/aws-key.pem
+ssh -i terraform/modules/aws-key.pem ec2-user@<PUBLIC_IP_OR_DNS>
+```
+
+If the AMI uses a different default user, replace ec2-user with ubuntu, centos, or admin accordingly.
+
 Clone this repository and run the initialization script manually on the Ansible controller:
 
 ```bash
+sudo dnf update -y
+sudo dnf install -y ansible-core git python3-boto3
 git clone https://github.com/AvivAbachi/terraform-aws-ansible-project.git
 cd terraform-aws-ansible-project
 chmod +x ansible-init.sh
@@ -179,10 +198,6 @@ To also delete local product data, run:
 ```bash
 docker compose -f docker-compose.dev.yml down -v
 ```
-
-## API
-
-Review each plan and type `yes` to confirm. This removes the created AWS infrastructure and ECR repositories; it does not delete local Terraform state or the generated private key. Delete those local secret files manually only when you no longer need them.
 
 ## Reference
 
