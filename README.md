@@ -6,14 +6,18 @@ The application has a static Nginx frontend and an Express/LowDB API. Locally, b
 
 ## Architecture
 
-```text
-Browser --> Frontend EC2 (Nginx) --> Backend ALB --> Backend EC2 instances --> LowDB
-                    ^
-                    |
-                Amazon ECR <--- Docker image builds
-                    ^
-                    |
-          Ansible controller EC2 (created by Terraform)
+```mermaid
+graph LR
+  A[Browser] --> B[Frontend EC2 - Nginx];
+  B --> C[Backend ALB];
+  C --> D[Backend EC2 Instances];
+  D --> E["EFS(db.json)"];
+  F[GitHub Actions] -->|Builds Docker images| G[Amazon ECR];
+  G -->|Frontend image| B;
+  G -->|Backend image| D;
+  H[Terraform] -->|Creates| I[Ansible Controller EC2];
+  I -->|Deploys frontend| B;
+  I -->|Deploys backend| D;
 ```
 
 Terraform creates a VPC, two public and two private subnets, NAT gateways, a public Application Load Balancer, an Ansible controller, one frontend instance, and two backend instances.
@@ -129,28 +133,13 @@ The script installs the controller dependencies, retrieves its SSH key, discover
 
 Wait for the EC2 instances and load balancer target health checks to become healthy. Then open the public IP or DNS name of the `frontend` EC2 instance in a browser. The frontend calls the backend through the public Application Load Balancer.
 
-### 4. Verify the deployment
+## Clean up AWS resources
 
-In the AWS console, confirm that:
-
-- the `backend-alb` target group has two healthy targets;
-- the `frontend` EC2 instance is running and allows HTTP on port 80;
-- the product page loads and can add, refresh, and delete products.
-
-For command-line checks, find the frontend public address and the ALB DNS name:
+Destroy the main stack first, then the ECR repositories:
 
 ```bash
-aws ec2 describe-instances \
-  --filters "Name=tag:Role,Values=frontend" "Name=instance-state-name,Values=running" \
-  --query "Reservations[].Instances[].PublicDnsName" \
-  --output text \
-  --region us-east-1
-
-aws elbv2 describe-load-balancers \
-  --names backend-alb \
-  --query "LoadBalancers[0].DNSName" \
-  --output text \
-  --region us-east-1
+terraform -chdir=terraform destroy
+terraform -chdir=terraform/ecr destroy
 ```
 
 ## Local development
@@ -183,51 +172,9 @@ To also delete local product data, run:
 docker compose -f docker-compose.dev.yml down -v
 ```
 
-## Update an AWS deployment
-
-After changing application code, rebuild and push the images from step 2. Then rerun the Ansible deployment from the controller (or recreate the controller) so the EC2 hosts pull `:latest`. The Ansible playbook expects `API_BASE_URL` to point to the backend ALB, for example:
-
-```bash
-API_BASE_URL="http://$(aws elbv2 describe-load-balancers --names backend-alb --query 'LoadBalancers[0].DNSName' --output text --region us-east-1)" \
-  ansible-playbook -i inventory_aws_ec2.yml playbooks/deploy.yml
-```
-
-Run this command from the cloned repository's `ansible/` directory on the Ansible controller. Run `ansible-init.sh` from the repository root first to install the controller dependencies and perform the initial deployment.
-
 ## API
 
-The backend accepts and returns JSON.
-
-| Method   | Path      | Description                                                  |
-| -------- | --------- | ------------------------------------------------------------ |
-| `GET`    | `/`       | List products.                                               |
-| `POST`   | `/`       | Add a product with `{ "title": "Notebook", "price": 12.5 }`. |
-| `DELETE` | `/`       | Delete products matching `{ "title": "Notebook" }`.          |
-| `GET`    | `/health` | Return `{ "status": "ok" }`.                                 |
-
-`POST /` requires a non-empty string `title` and a numeric `price`; invalid input returns HTTP 400.
-
-## Clean up AWS resources
-
-Destroy the main stack first, then the ECR repositories:
-
-```bash
-terraform -chdir=terraform destroy
-terraform -chdir=terraform/ecr destroy
-```
-
 Review each plan and type `yes` to confirm. This removes the created AWS infrastructure and ECR repositories; it does not delete local Terraform state or the generated private key. Delete those local secret files manually only when you no longer need them.
-
-## Project layout
-
-```text
-frontend/                 Browser application and Nginx image
-backend/                  Express and LowDB API service
-terraform/                Main AWS infrastructure configuration
-terraform/ecr/            ECR repository configuration
-ansible/                  Dynamic inventory and deployment playbooks
-docker-compose.dev.yml    Local two-service development stack
-```
 
 ## Reference
 
