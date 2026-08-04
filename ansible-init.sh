@@ -18,7 +18,7 @@ sudo chown ec2-user:ec2-user /home/ec2-user/.ssh/aws-key.pem
 sed -i 's/^"//; s/"$//; s/\\n/\n/g; s/\r$//' ~/.ssh/aws-key.pem
 sudo chmod 600 /home/ec2-user/.ssh/aws-key.pem
 
-ansible-galaxy collection install community.docker amazon.aws
+ansible-galaxy collection install community.docker amazon.aws ansible.posix
 
 cd ansible
 

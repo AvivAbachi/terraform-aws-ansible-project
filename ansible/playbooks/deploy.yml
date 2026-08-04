@@ -67,6 +67,7 @@
         name: frontend
         image: "{{ lookup('pipe', 'aws sts get-caller-identity --query Account --output text') }}.dkr.ecr.{{ aws_region }}.amazonaws.com/main_repository/frontend:latest"
         state: started
+        pull: always
         restart_policy: always
         env:
           API_BASE_URL: "{{ api_base_url }}"
