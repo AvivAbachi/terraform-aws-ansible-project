@@ -32,6 +32,14 @@
         opts: _netdev,nfsvers=4.1
         state: mounted
 
+    - name: Grant the backend container write access to shared data
+      ansible.builtin.file:
+        path: "{{ backend_data_path }}"
+        state: directory
+        owner: "1000"
+        group: "1000"
+        mode: "0755"
+
     - name: Pull and start Backend container
       community.docker.docker_container:
         name: backend

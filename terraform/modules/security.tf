@@ -90,6 +90,18 @@ resource "aws_vpc_security_group_ingress_rule" "backend_app" {
   }
 }
 
+resource "aws_vpc_security_group_egress_rule" "alb_to_backend" {
+  security_group_id            = aws_security_group.alb.id
+  referenced_security_group_id = aws_security_group.backend.id
+  ip_protocol                  = "tcp"
+  from_port                    = 8080
+  to_port                      = 8080
+
+  tags = {
+    Name = "alb-to-backend-egress-rule"
+  }
+}
+
 # Key Pair
 resource "tls_private_key" "main" {
   algorithm = "RSA"
