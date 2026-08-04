@@ -26,7 +26,7 @@ Terraform creates a VPC, two public and two private subnets, NAT gateways, a pub
 
 Install and authenticate the following tools before deploying:
 
-- Docker Desktop/Engine with Docker Compose v2
+- Docker Desktop/Engine with Docker Compose (Local development)
 - Terraform 1.x
 - AWS CLI v2
 - AWS credentials for an account allowed to create the resources in this project
@@ -85,7 +85,15 @@ Review the plan and type `yes` when Terraform asks for confirmation.
 
 ### 2. Build and push the application images
 
-You can run this step manually with the commands below, or use **Run workflow** in GitHub Actions to dispatch the **Build and Push Backend** and **Build and Push Frontend** workflows. The workflows also run automatically when their respective directories change on `main`. For GitHub Actions, configure the `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` repository secrets and an `AWS_REGION` repository variable (for example, `us-east-1`).
+#### Auto build and push after updating frontend or backend
+
+The GitHub Actions workflows run automatically when the relevant frontend or backend directories change on `main`.
+
+#### Run manually in GitHub Actions
+
+Use **Run workflow** in GitHub Actions to dispatch the **Build and Push Backend** and **Build and Push Frontend** workflows manually. For GitHub Actions, configure the `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` repository secrets and an `AWS_REGION` repository variable (for example, `us-east-1`).
+
+#### Build and push locally
 
 Set the AWS account and registry variables:
 
