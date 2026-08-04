@@ -1,16 +1,19 @@
 #!/bin/bash
 set -euo pipefail
 
-dnf update -y
-dnf install -y ansible-core awscli2 git python3-boto3
+sudo dnf update -y
+sudo dnf install -y ansible-core git python3-boto3
 
-install -d -m 700 /root/.ssh
+aws --version
+
+sudo install -d -m 700 /root/.ssh
 aws ssm get-parameter \
-  --name "${ssh_key_parameter}" \
-  --with-decryption \
-  --query 'Parameter.Value' \
-  --output text > /root/.ssh/aws-key.pem
-chmod 600 /root/.ssh/aws-key.pem
+    --name "${ssh_key_parameter}" \
+    --with-decryption \
+    --query 'Parameter.Value' \
+    --output text | sudo tee /root/.ssh/aws-key.pem >/dev/null
+sudo chmod 600 /root/.ssh/aws-key.pem
+
 
 ansible-galaxy collection install community.docker amazon.aws
 

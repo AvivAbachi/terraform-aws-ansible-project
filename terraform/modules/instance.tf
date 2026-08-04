@@ -34,8 +34,9 @@ resource "aws_instance" "backend_1" {
   iam_instance_profile   = aws_iam_instance_profile.ecr_profile.name
 
   tags = {
-    Name = "backend-1"
-    Role = "backend"
+    Name            = "backend-1"
+    Role            = "backend"
+    EfsFileSystemId = aws_efs_file_system.backend_data.id
   }
 }
 
@@ -48,8 +49,9 @@ resource "aws_instance" "backend_2" {
   iam_instance_profile   = aws_iam_instance_profile.ecr_profile.name
 
   tags = {
-    Name = "backend-2"
-    Role = "backend"
+    Name            = "backend-2"
+    Role            = "backend"
+    EfsFileSystemId = aws_efs_file_system.backend_data.id
   }
 }
 
