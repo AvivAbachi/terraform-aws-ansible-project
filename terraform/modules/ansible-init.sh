@@ -8,11 +8,11 @@ aws --version
 
 sudo install -d -m 700 -o ec2-user -g ec2-user /home/ec2-user/.ssh
 aws ssm get-parameter \
-    --name "${ssh_key_parameter}" \
+    --name "/terraform-aws-ansible-project/ansible/ssh-private-key" \
     --with-decryption \
-    --query 'Parameter.Value' \
-    --output text | sudo tee /home/ec2-user/.ssh/aws-key.pem >/dev/null
+    --query "Parameter.Value" | tee ~/.ssh/aws-key.pem >/dev/null
 sudo chown ec2-user:ec2-user /home/ec2-user/.ssh/aws-key.pem
+sed -i 's/^"//; s/"$//; s/\\n/\n/g; s/\r$//' ~/.ssh/aws-key.pem
 sudo chmod 600 /home/ec2-user/.ssh/aws-key.pem
 
 
