@@ -6,13 +6,14 @@ sudo dnf install -y ansible-core git python3-boto3
 
 aws --version
 
-sudo install -d -m 700 /root/.ssh
+sudo install -d -m 700 -o ec2-user -g ec2-user /home/ec2-user/.ssh
 aws ssm get-parameter \
     --name "${ssh_key_parameter}" \
     --with-decryption \
     --query 'Parameter.Value' \
-    --output text | sudo tee /root/.ssh/aws-key.pem >/dev/null
-sudo chmod 600 /root/.ssh/aws-key.pem
+    --output text | sudo tee /home/ec2-user/.ssh/aws-key.pem >/dev/null
+sudo chown ec2-user:ec2-user /home/ec2-user/.ssh/aws-key.pem
+sudo chmod 600 /home/ec2-user/.ssh/aws-key.pem
 
 
 ansible-galaxy collection install community.docker amazon.aws
