@@ -38,8 +38,7 @@ resource "aws_iam_role_policy" "ansible_controller" {
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
-      { Effect = "Allow", Action = ["ec2:DescribeInstances"], Resource = "*" },
-      { Effect = "Allow", Action = ["elasticloadbalancing:DescribeLoadBalancers"], Resource = "*" },
+      { Effect = "Allow", Action = ["ec2:DescribeInstances", "elasticloadbalancing:DescribeLoadBalancers", "elasticloadbalancing:DescribeTargetGroups"], Resource = "*" },
       { Effect = "Allow", Action = ["ssm:GetParameter"], Resource = aws_ssm_parameter.ansible_ssh_private_key.arn }
     ]
   })

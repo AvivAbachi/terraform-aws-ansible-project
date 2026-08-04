@@ -21,5 +21,12 @@ ansible-inventory -i inventory_aws_ec2.yml --graph
 
 ansible-playbook -i inventory_aws_ec2.yml playbooks/install.yml
 
-API_BASE_URL="http://$(aws elbv2 describe-load-balancers --names backend-alb --query 'LoadBalancers[0].DNSName' --output text --region "$AWS_REGION")" \
+ALB_ARN=$(aws elbv2 describe-target-groups \
+  --region us-east-1 \
+  --names backend-target-group \
+  --query 'TargetGroups[0].LoadBalancerArns[0]' \
+  --output text)
+
+API_BASE_URL="http://$(aws elbv2 describe-load-balancers --load-balancer-arns "$ALB_ARN" --query 'LoadBalancers[0].DNSName' --output text --region "$AWS_REGION" )" \
   ansible-playbook -i inventory_aws_ec2.yml playbooks/deploy.yml
+

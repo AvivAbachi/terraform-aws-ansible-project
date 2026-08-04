@@ -174,6 +174,7 @@ resource "aws_route_table_association" "private_2" {
 # Load Balancer 
 
 resource "aws_lb" "backend" {
+  name               = "backend-alb"
   internal           = false
   load_balancer_type = "application"
   security_groups    = [aws_security_group.alb.id]
