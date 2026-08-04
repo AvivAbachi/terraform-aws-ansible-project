@@ -1,9 +1,10 @@
 - name: Deploy Backend
-  hosts: backend
+  hosts: _backend
   become: true  
 
   vars:
     aws_region: us-east-1
+    backend_data_path: /mnt/backend-data
 
   tasks:
     - name: Verify Ansible connectivity
@@ -17,6 +18,20 @@
       no_log: true
       changed_when: false
 
+    - name: Create the backend data mount point
+      ansible.builtin.file:
+        path: "{{ backend_data_path }}"
+        state: directory
+        mode: "0755"
+
+    - name: Mount the shared backend EFS file system
+      ansible.posix.mount:
+        path: "{{ backend_data_path }}"
+        src: "{{ hostvars[inventory_hostname].tags.EfsFileSystemId }}.efs.{{ aws_region }}.amazonaws.com:/"
+        fstype: nfs4
+        opts: _netdev,nfsvers=4.1
+        state: mounted
+
     - name: Pull and start Backend container
       community.docker.docker_container:
         name: backend
@@ -25,9 +40,11 @@
         restart_policy: always
         ports:
           - "8080:8080"
+        volumes:
+          - "{{ backend_data_path }}:/app/data"
 ---
 - name: Deploy frontend
-  hosts: frontend
+  hosts: _frontend
   become: true
 
   vars:

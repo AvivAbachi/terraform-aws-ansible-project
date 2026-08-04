@@ -74,7 +74,6 @@ The application images must exist in ECR before the main Terraform stack creates
 
 ```bash
 terraform -chdir=terraform/ecr init
-terraform -chdir=terraform/ecr plan
 terraform -chdir=terraform/ecr apply
 ```
 
@@ -112,7 +111,6 @@ docker push "$ECR_REGISTRY/main_repository/frontend:latest"
 
 ```bash
 terraform -chdir=terraform init
-terraform -chdir=terraform plan
 terraform -chdir=terraform apply
 ```
 

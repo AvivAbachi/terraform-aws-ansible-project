@@ -1,5 +1,5 @@
 - name: Install Docker EC2 instances
-  hosts: frontend,backend
+  hosts: _frontend,_backend
   become: true
 
   tasks:
@@ -12,6 +12,7 @@
           - docker
           - python3-pip
           - awscli2
+          - nfs-utils
         state: present
 
     - name: Start and enable Docker
