@@ -42,7 +42,6 @@
           - "8080:8080"
         volumes:
           - "{{ backend_data_path }}:/app/data"
----
 - name: Deploy frontend
   hosts: _frontend
   become: true

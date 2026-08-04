@@ -15,10 +15,6 @@ resource "aws_instance" "ansible" {
   subnet_id              = aws_subnet.public_1.id
   key_name               = aws_key_pair.main.key_name
   iam_instance_profile   = aws_iam_instance_profile.ansible_controller.name
-  user_data = templatefile("${path.module}/ansible-init.sh", {
-    ssh_key_parameter    = aws_ssm_parameter.ansible_ssh_private_key.name
-    backend_alb_dns_name = aws_lb.backend.dns_name
-  })
 
   tags = {
     Name = "ansible"

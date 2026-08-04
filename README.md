@@ -51,7 +51,7 @@ Do not commit AWS credentials, `.env` files, Terraform state, or private keys. T
 | `API_BASE_URL`                  | Docker Compose or the Ansible deployment command                                                        | No           |
 | `terraform/modules/aws-key.pem` | Generated locally by Terraform                                                                          | Yes          |
 
-`PORT` is optional for the backend and defaults to `8080`. `API_BASE_URL` is supplied automatically for local Compose and by the Ansible bootstrap for AWS; only set it yourself when running the frontend outside those flows.
+`PORT` is optional for the backend and defaults to `8080`. `API_BASE_URL` is supplied automatically for local Compose and by the Ansible initialization script for AWS; only set it yourself when running the frontend outside those flows.
 
 ## Deploy to AWS
 
@@ -114,7 +114,18 @@ terraform -chdir=terraform init
 terraform -chdir=terraform apply
 ```
 
-Terraform generates an SSH private key at `terraform/modules/aws-key.pem`, stores a copy as a SecureString in Systems Manager Parameter Store, and starts the Ansible controller. The controller clones this repository, discovers the EC2 instances, installs Docker, and deploys the ECR images.
+Terraform generates an SSH private key at `terraform/modules/aws-key.pem`, stores a copy as a SecureString in Systems Manager Parameter Store, and starts the Ansible controller.
+
+Clone this repository and run the initialization script manually on the Ansible controller:
+
+```bash
+git clone https://github.com/AvivAbachi/terraform-aws-ansible-project.git
+cd terraform-aws-ansible-project
+chmod +x ansible-init.sh
+./ansible-init.sh
+```
+
+The script installs the controller dependencies, retrieves its SSH key, discovers the EC2 instances, installs Docker, and deploys the ECR images.
 
 Wait for the EC2 instances and load balancer target health checks to become healthy. Then open the public IP or DNS name of the `frontend` EC2 instance in a browser. The frontend calls the backend through the public Application Load Balancer.
 
@@ -181,7 +192,7 @@ API_BASE_URL="http://$(aws elbv2 describe-load-balancers --names backend-alb --q
   ansible-playbook -i inventory_aws_ec2.yml playbooks/deploy.yml
 ```
 
-Run this command from the cloned repository's `ansible/` directory on the Ansible controller. The controller bootstrapping script normally runs the install and deployment playbooks automatically when the main stack is first created.
+Run this command from the cloned repository's `ansible/` directory on the Ansible controller. Run `ansible-init.sh` from the repository root first to install the controller dependencies and perform the initial deployment.
 
 ## API
 
